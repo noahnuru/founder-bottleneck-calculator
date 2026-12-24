@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founder Bottleneck Calculator | FLOW</title>
+<meta name="description" content="A 60-second operator tool: see your Freedom Score, the hours and dollars trapped in your bottleneck, and the #1 function to hand off first.">
+<style>
+  :root{--bg:#0B0B0D;--card:#111114;--line:#232329;--text:#F5F4F0;--muted:#A3A19A;--gold:#D4AF37;--gold-soft:rgba(212,175,55,.12)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 20px 64px}
+  header{margin-bottom:32px}
+  .eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:600}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0 12px;font-weight:650;letter-spacing:-.02em}
+  .lede{color:var(--muted);font-size:17px;line-height:1.6;max-width:640px;margin:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .panel h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 20px;font-weight:600}
+  fieldset{border:0;padding:0;margin:0 0 22px}
+  legend{font-size:15px;font-weight:600;margin-bottom:10px;padding:0}
+  legend .n{color:var(--gold);margin-right:8px;font-variant-numeric:tabular-nums}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{cursor:pointer}
+  .opts input{position:absolute;opacity:0;pointer-events:none}
+  .opts span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--muted);transition:.15s}
+  .opts label:hover span{border-color:#3a3a42;color:var(--text)}
+  .opts input:checked + span{border-color:var(--gold);color:var(--text);background:var(--gold-soft)}
+  .opts input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+  .results{position:sticky;top:20px}
+  .placeholder{color:var(--muted);line-height:1.6}
+  .score-row{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+  .ring{width:120px;height:120px;flex:none}
+  .ring .track{stroke:#232329}
+  .ring .bar{stroke:var(--gold);transition:stroke-dashoffset .6s ease}
+  .ring text{fill:var(--text);font-weight:700;font-size:30px}
+  .tier-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tier{font-size:24px;font-weight:650;margin:4px 0 6px}
+  .tier-note{color:var(--muted);font-size:14px;line-height:1.5}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  @media (max-width:420px){.stats{grid-template-columns:1fr}}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat .k{font-size:12px;color:var(--muted);line-height:1.4}
+  .stat .v{font-size:26px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+  .stat .v.gold{color:var(--gold)}
+  .formula{font-size:12.5px;color:var(--muted);line-height:1.55;border-left:2px solid var(--line);padding-left:12px;margin:0 0 22px}
+  .handoff h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .handoff .fn{font-size:20px;font-weight:650;margin-bottom:12px}
+  .handoff ol{margin:0;padding-left:20px;color:#D9D7D0;line-height:1.6;font-size:15px}
+  .handoff li{margin-bottom:6px}
+  .handoff li b{color:var(--text)}
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .btn{border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text)}
+  .btn:hover{border-color:#3a3a42}
+  .cta{display:block;text-align:center;background:var(--gold);color:#0B0B0D;text-decoration:none;font-weight:700;border-radius:12px;padding:16px 20px;margin-top:14px;font-size:16px;line-height:1.35}
+  .cta:hover{filter:brightness(1.06)}
+  .hidden{display:none}
+  footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">FLOW · 60-second operator tool</div>
+    <h1>Founder Bottleneck Calculator</h1>
+    <p class="lede">Six questions. See how much of the business still runs through you, what that costs in hours and dollars each year, and the one function to hand off first.</p>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="calc" autocomplete="off">
+      <h2>Your operation</h2>
+
+      <fieldset data-key="rev"><legend><span class="n">01</span>Annual revenue</legend><div class="opts">
+        <label><input type="radio" name="rev" value="0"><span>&lt;$1M</span></label>
+        <label><input type="radio" name="rev" value="1"><span>$1M–$5M</span></label>
+        <label><input type="radio" name="rev" value="2"><span>$5M–$10M</span></label>
+        <label><input type="radio" name="rev" value="3"><span>$10M–$25M</span></label>
+        <label><input type="radio" name="rev" value="4"><span>$25M–$100M</span></label>
+        <label><input type="radio" name="rev" value="5"><span>$100M+</span></label>
+      </div></fieldset>
+
+      <fieldset data-key="team"><legend><span class="n">02</span>Team size</legend><div class="opts">
+        <label><input type="radio" name="team" value="0"><span>1–3</span></label>
+        <label><input type="radio" name="team" value="1"><span>4–10</span></label>
+        <label><input type="radio" name="team" value="2"><span>11–25</span></label>
+        <label><input type="radio" name="team" value="3"><span>26–75</span></label>
+        <label><input type="radio" name="team" value="4"><span>76+</span></label>
+      </div></fieldset>
+
+      <fieldset data-key="hours"><legend><span class="n">03</span>Weekly founder hours</legend><div class="opts">
+        <label><input type="radio" name="hours" value="0"><span>&lt;35</span></label>
+        <label><input type="radio" name="hours" value="1"><span>35–45</span></label>
+        <label><input type="radio" name="hours" value="2"><span>45–55</span></label>
+        <label><input type="radio" name="hours" value="3"><span>55–65</span></label>
+        <label><input type="radio" name="hours" value="4"><span>65+</span></label>
+      </div></fieldset>
+
+      <fieldset data-key="drain"><legend><span class="n">04</span>Biggest weekly time drain</legend><div class="opts">
+        <label><input type="radio" name="drain" value="0"><span>Quoting &amp; pricing</span></label>
+        <label><input type="radio" name="drain" value="1"><span>Hiring &amp; people</span></label>
+        <label><input type="radio" name="drain" value="2"><span>Customer fires</span></label>
+        <label><input type="radio" name="drain" value="3"><span>Approvals &amp; sign-offs</span></label>
+        <label><input type="radio" name="drain" value="4"><span>Day-to-day ops &amp; dispatch</span></label>
+      </div></fieldset>
+
+      <fieldset data-key="dec"><legend><span class="n">05</span>Daily decisions waiting on you</legend><div class="opts">
+        <label><input type="radio" name="dec" value="0"><span>&lt;5</span></label>
+        <label><input type="radio" name="dec" value="1"><span>5–15</span></label>
+        <label><input type="radio" name="dec" value="2"><span>15–30</span></label>
+        <label><input type="radio" name="dec" value="3"><span>30+</span></label>
+      </div></fieldset>
+
+      <fieldset data-key="off"><legend><span class="n">06</span>Last full disconnected week off</legend><div class="opts">
+        <label><input type="radio" name="off" value="0"><span>Within 3 months</span></label>
+        <label><input type="radio" name="off" value="1"><span>3–12 months ago</span></label>
+        <label><input type="radio" name="off" value="2"><span>1–2 years ago</span></label>
+        <label><input type="radio" name="off" value="3"><span>2+ years ago / never</span></label>
+      </div></fieldset>
+    </form>
+
+    <section class="panel results" id="results" aria-live="polite">
+      <h2>Your result</h2>
+      <p class="placeholder" id="ph">Answer all six questions. Your Freedom Score updates the moment the last one is set.</p>
+
+      <div id="out" class="hidden">
+        <div class="score-row">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="8"/>
+            <circle class="bar" id="ringbar" cx="60" cy="60" r="52" fill="none" stroke-width="8" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+            <text id="scoreNum" x="60" y="70" text-anchor="middle">0</text>
+          </svg>
+          <div>
+            <div class="tier-label">Freedom Score</div>
+            <div class="tier" id="tier"></div>
+            <div class="tier-note" id="tierNote"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Estimated annual hours trapped in the bottleneck</div><div class="v" id="hrs"></div></div>
+          <div class="stat"><div class="k">Estimated annual opportunity cost</div><div class="v gold" id="cost"></div></div>
+        </div>
+        <p class="formula" id="formula"></p>
+
+        <div class="handoff">
+          <h3>#1 Function to hand off first</h3>
+          <div class="fn" id="fn"></div>
+          <ol id="steps"></ol>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="copy">Copy Summary</button>
+        </div>
+        <a class="cta" id="cta" target="_blank" rel="noopener" href="https://noahnuru.com/audit?utm_source=huggingface&amp;utm_medium=space&amp;utm_campaign=founder-bottleneck-calculator">Discover what’s costing you your freedom. Take the free FlowAudit.</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>Built by FLOW. Estimates are directional, based only on the inputs you select and the assumptions shown. Nothing is stored or sent anywhere.</footer>
+</div>
+
+<script>
+(function(){
+  var WEEKS = 48;
+  var REV_MID = [500000, 3000000, 7500000, 17500000, 62500000, 100000000];
+  var REV_LBL = ["under $1M","$1M–$5M","$5M–$10M","$10M–$25M","$25M–$100M","$100M+"];
+  var TEAM_MID = [2, 7, 18, 50, 100];
+  var HRS_MID = [30, 40, 50, 60, 70];
+  var HRS_PTS = [0, 8, 16, 24, 30];
+  var DEC_PTS = [0, 10, 18, 25];
+  var DEC_LOAD = [0.20, 0.35, 0.50, 0.65];
+  var DEC_LBL = ["under 5","5–15","15–30","30+"];
+  var OFF_PTS = [0, 6, 12, 15];
+  var OFF_ADD = [0, 0.03, 0.06, 0.10];
+  var TEAM_PTS = [2, 4, 6, 8, 10];
+
+  var DRAINS = [
+    { name: "Quoting & pricing", owner: "a sales lead or estimator", boundary: "quotes within your standard margin and discount limits go out without you; only exceptions above a set value or below a set margin come back" },
+    { name: "Hiring & people", owner: "an operations lead or office manager", boundary: "they run screening, scheduling and routine people issues; you join only final interviews and decisions on pay bands or terminations" },
+    { name: "Customer fires", owner: "a customer success or account lead", boundary: "they resolve complaints within a defined credit or refund limit; only escalations past that limit or key-account risks reach you" },
+    { name: "Approvals & sign-offs", owner: "a department lead for each approval type", boundary: "spending, scheduling and exceptions under a written threshold are approved by the lead; anything above it is batched for one daily review" },
+    { name: "Day-to-day ops & dispatch", owner: "a dispatcher or operations manager", boundary: "daily scheduling, routing and coverage changes are theirs to make; you see the result, not each decision" }
+  ];
+
+  var form = document.getElementById("calc");
+  var C = 2 * Math.PI * 52;
+  var ring = document.getElementById("ringbar");
+  ring.style.strokeDasharray = C;
+  ring.style.strokeDashoffset = C;
+  var lastSummary = "";
+
+  function val(name){
+    var el = form.querySelector('input[name="'+name+'"]:checked');
+    return el ? +el.value : null;
+  }
+  function money(n){
+    if (n >= 1e6) return "$" + (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + "M";
+    if (n >= 1e3) return "$" + Math.round(n/1e3) + "K";
+    return "$" + Math.round(n);
+  }
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+
+  function compute(){
+    var rev = val("rev"), team = val("team"), hours = val("hours"), drain = val("drain"), dec = val("dec"), off = val("off");
+    if ([rev, team, hours, drain, dec, off].some(function(v){ return v === null; })) return;
+
+    var load = 100 * (HRS_PTS[hours] + DEC_PTS[dec] + OFF_PTS[off] + TEAM_PTS[team]) / 80;
+    var freedom = Math.max(0, Math.min(100, Math.round(100 - load)));
+
+    var tier, note;
+    if (freedom >= 75) { tier = "Sovereign Operator"; note = "The business runs without you in most day-to-day decisions. Protect that, and delegate the last pieces."; }
+    else if (freedom >= 50) { tier = "Scaling Operator"; note = "You have leverage, but key decisions still route through you. One clean handoff frees real time."; }
+    else if (freedom >= 25) { tier = "Scaling Bottleneck"; note = "Growth is leaning on your hours and your approvals. The constraint is the founder, not the market."; }
+    else { tier = "Founder-Trapped"; note = "Nearly everything waits on you. The business cannot grow past your calendar until ownership moves."; }
+
+    var share = Math.min(0.80, DEC_LOAD[dec] + OFF_ADD[off]);
+    var weeklyTrapped = HRS_MID[hours] * share;
+    var annualHours = weeklyTrapped * WEEKS;
+    var revPerTeamHour = REV_MID[rev] / (TEAM_MID[team] * 2000);
+    var cost = annualHours * revPerTeamHour;
+
+    var d = DRAINS[drain];
+    var steps = [
+      "<b>Named owner:</b> put " + d.owner + " in charge of " + d.name.toLowerCase() + ", by name, in writing.",
+      "<b>Written decision boundary:</b> " + d.boundary + ".",
+      "<b>Weekly scorecard:</b> " + (dec >= 2 ? "review it once a week with your owner; with " + DEC_LBL[dec] + " decisions a day landing on you, track how many still escalate and cut that number every week." : "review one short weekly scorecard with your owner instead of daily check-ins.")
+    ];
+
+    document.getElementById("ph").classList.add("hidden");
+    document.getElementById("out").classList.remove("hidden");
+    document.getElementById("scoreNum").textContent = freedom;
+    ring.style.strokeDashoffset = C * (1 - freedom/100);
+    document.getElementById("tier").textContent = tier;
+    document.getElementById("tierNote").textContent = note;
+    document.getElementById("hrs").textContent = fmt(annualHours) + " hrs";
+    document.getElementById("cost").textContent = money(cost);
+    document.getElementById("formula").textContent =
+      "How this is estimated: founder hours per week (band midpoint " + HRS_MID[hours] + ") × " + Math.round(share*100) +
+      "% assumed tied to decisions waiting on you (" + DEC_LBL[dec] + "/day, adjusted for time off) × " + WEEKS +
+      " working weeks = " + fmt(annualHours) + " hrs. Opportunity cost = those hours × revenue per team working hour (revenue band midpoint " +
+      money(REV_MID[rev]) + " ÷ " + TEAM_MID[team] + " people × 2,000 hrs). Directional estimate from your inputs only.";
+    document.getElementById("fn").textContent = d.name;
+    document.getElementById("steps").innerHTML = steps.map(function(s){ return "<li>" + s + "</li>"; }).join("");
+
+    var cta = document.getElementById("cta").href;
+    lastSummary = [
+      "Founder Bottleneck Calculator — FLOW",
+      "Freedom Score: " + freedom + "/100 (" + tier + ")",
+      "Annual hours trapped in the bottleneck (est.): " + fmt(annualHours),
+      "Annual opportunity cost (est.): " + money(cost),
+      "#1 function to hand off first: " + d.name,
+      "1. Named owner: " + d.owner,
+      "2. Written decision boundary: " + d.boundary,
+      "3. Weekly scorecard with the owner",
+      "Discover what’s costing you your freedom. Take the free FlowAudit. " + cta
+    ].join("\n");
+  }
+
+  form.addEventListener("change", compute);
+
+  document.getElementById("copy").addEventListener("click", function(){
+    var btn = this;
+    function done(){ btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = "Copy Summary"; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastSummary).then(done, fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = lastSummary; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
